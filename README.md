@@ -1,21 +1,23 @@
 ![MixinGradle Logo](docs/logo.png?raw=true)
+## You may be looking for normal [SpongePowered MixinGradle](https://github.com/SpongePowered/MixinGradle), this version specifically is designed to work along side asbyth forgegradle on gradle 6x
 
-**MixinGradle** is a [Gradle](http://gradle.org/) plugin which simplifies the build-time complexity of working with the **[SpongePowered Mixin](/SpongePowered/Mixin)** framework for Java. It currently only supports usage with **[ForgeGradle](MinecraftForge/ForgeGradle)**.
+
+**MixinGradle** is a [Gradle](http://gradle.org/) plugin which simplifies the build-time complexity of working with the **[SpongePowered Mixin](https://github.com/SpongePowered/Mixin)** framework for Java. It currently only supports usage with **[ForgeGradle](https://github.com/MinecraftForge/ForgeGradle)**.
 
 ### Features
 
 **MixinGradle** automates the following tasks:
 
-* Locating (via **ForgeGradle**) and supplying input SRG files to the [Mixin](/SpongePowered/Mixin) [Annotation Processor](https://github.com/SpongePowered/Mixin/wiki/Using-the-Mixin-Annotation-Processor)
+* Locating (via **ForgeGradle**) and supplying input mapping files to the [Mixin](https://github.com/SpongePowered/Mixin) [Annotation Processor](https://github.com/SpongePowered/Mixin/wiki/Using-the-Mixin-Annotation-Processor)
 * Providing processing options to the [Annotation Processor](https://github.com/SpongePowered/Mixin/wiki/Using-the-Mixin-Annotation-Processor)
 * Contributing the generated [reference map (refmap)](https://github.com/SpongePowered/Mixin/wiki/Introduction-to-Mixins---Obfuscation-and-Mixins#511-the-mixin-reference-map-refmap) to the corresponding sourceSet compile task outputs
 * Contributing the generated SRG files to appropriate **ForgeGradle** `reobf` tasks
 
 ### Using MixinGradle
 
-To use **MixinGradle** you *must* be using **[ForgeGradle](MinecraftForge/ForgeGradle)**. To configure the plugin for your build:
+To use **MixinGradle** you *must* be using **[ForgeGradle](https://github.com/MinecraftForge/ForgeGradle)**. To configure the plugin for your build:
 
-1. Add a source repository to your `buildScript -> dependencies` block:
+1. Add a source repository and the MixinGradle dependency to your `buildScript -> dependencies` block:
 
  ```groovy
 buildscript {
@@ -24,16 +26,29 @@ buildscript {
         }
         dependencies {
             ...
-            classpath 'org.spongepowered:mixingradle:0.5-SNAPSHOT'
+            classpath 'org.spongepowered:mixingradle:0.6-SNAPSHOT'
         }
 }
  ```
+
+Please ensure you are using the correct version of MixinGradle for your ForgeGradle version. Versions are not interchangeable. 
+
+- This version of the plugin expects asbyth forgegradle on gradle 6
+
+- This version is intended for mixin version 0.7.11
+ 
 2. Apply the plugin:
  
  ```groovy
  apply plugin: 'org.spongepowered.mixin'
  ```
  
+If using Eclipse, you should also enable the Eclipse APT plugin to receive annotation processor support within Eclipse:  
+  
+ ```groovy
+ apply plugin: 'com.diffplug.eclipse.apt'
+ ```
+  
 3. Create your `mixin` block, specify which sourceSets to process and provide refmap resource names for each one, the generated refmap will be added to the compiler task outputs automatically.
  
  ```groovy
@@ -86,11 +101,10 @@ sourceSets {
 ### Building MixinGradle
 **MixinGradle** can of course be built using [Gradle](http://gradle.org/). To perform a build simply execute:
 
-    gradle
+    gradle build
 
 To add the compiled jar to your local maven repository, run:
 
     gradle build install
-
 
 
