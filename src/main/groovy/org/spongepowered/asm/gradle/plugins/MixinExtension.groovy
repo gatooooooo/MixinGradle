@@ -214,7 +214,8 @@ public class MixinExtension {
             }
 
             // Search for upstream projects and add our jars to their target set
-            project.configurations.compile.allDependencies.withType(ProjectDependency) { upstream ->
+            def compileConfig = project.configurations.findByName("compileClasspath") ?: project.configurations.findByName("compile")
+            compileConfig?.allDependencies?.withType(ProjectDependency) { upstream ->
                 def mixinExt = upstream.dependencyProject.extensions.findByName("mixin")
                 if (mixinExt) {
                     project.reobf.each { reobfTaskWrapper ->
@@ -237,7 +238,7 @@ public class MixinExtension {
 
         AbstractArchiveTask.metaClass.getRefMaps = {
             if (!delegate.ext.has('refMaps')) {
-                delegate.ext.refMaps = project.files()
+                delegate.ext.refMaps = delegate.project.files()
             }
             delegate.ext.refMaps
         }
@@ -508,6 +509,7 @@ public class MixinExtension {
             project.logger.info "Not adding {} to mixin processor, sourceSet already added", set
             return
         }
+        this.sourceSets.add(set)
 
         project.logger.info "Adding {} to mixin processor", set
 
@@ -605,9 +607,12 @@ public class MixinExtension {
 
 
         // Add the refmap to all reobf'd jars
+        def refMapFiles = project.files(artefactSpecificRefMap) {
+            builtBy compileTask
+        }
         this.reobfTasks.each { reobfTask ->
-            reobfTask.jar.getRefMaps().from(artefactSpecificRefMap)
-            reobfTask.jar.from(artefactSpecificRefMap)
+            reobfTask.jar.getRefMaps().from(refMapFiles)
+            reobfTask.jar.from(refMapFiles)
         }
 
     }
@@ -639,11 +644,11 @@ public class MixinExtension {
      */
     @PackageScope void applyCompilerArgs(JavaCompile compileTask) {
         compileTask.options.compilerArgs += [
-            "-AreobfSrgFile=${this.getReobfSrgFile().canonicalPath}",
-            "-AreobfNotchSrgFile=${this.getReobfNotchSrgFile().canonicalPath}",
-            "-AoutSrgFile=${compileTask.outSrgFile.canonicalPath}",
-            "-AoutNotchSrgFile=${compileTask.outNotchFile.canonicalPath}",
-            "-AoutRefMapFile=${compileTask.refMapFile.canonicalPath}"
+            "-AreobfSrgFile=${project.file(this.getReobfSrgFile()).canonicalPath}".toString(),
+            "-AreobfNotchSrgFile=${project.file(this.getReobfNotchSrgFile()).canonicalPath}".toString(),
+            "-AoutSrgFile=${compileTask.outSrgFile.canonicalPath}".toString(),
+            "-AoutNotchSrgFile=${compileTask.outNotchFile.canonicalPath}".toString(),
+            "-AoutRefMapFile=${compileTask.refMapFile.canonicalPath}".toString()
         ]
 
         if (this.disableTargetValidator) {
@@ -659,11 +664,11 @@ public class MixinExtension {
         }
 
         if (this.overwriteErrorLevel != null) {
-            compileTask.options.compilerArgs += '-AoverwriteErrorLevel=${this.overwriteErrorLevel.toString().trim()}'
+            compileTask.options.compilerArgs += "-AoverwriteErrorLevel=${this.overwriteErrorLevel.toString().trim()}".toString()
         }
 
         if (this.defaultObfuscationEnv != null) {
-            compileTask.options.compilerArgs += "-AdefaultObfuscationEnv=${this.defaultObfuscationEnv.toLowerCase()}"
+            compileTask.options.compilerArgs += "-AdefaultObfuscationEnv=${this.defaultObfuscationEnv.toString().toLowerCase()}".toString()
         }
 
         if (this.tokens.size() > 0) {
@@ -680,7 +685,7 @@ public class MixinExtension {
 
         File importsFile = this.generateImportsFile(compileTask)
         if (importsFile != null) {
-            compileTask.options.compilerArgs += "-AdependencyTargetsFile=${importsFile.canonicalPath}"
+            compileTask.options.compilerArgs += "-AdependencyTargetsFile=${importsFile.canonicalPath}".toString()
         }
     }
 

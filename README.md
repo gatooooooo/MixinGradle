@@ -26,7 +26,7 @@ buildscript {
         }
         dependencies {
             ...
-            classpath 'org.spongepowered:mixingradle:0.6-SNAPSHOT'
+            classpath 'org.spongepowered:mixingradle:0.6.1-SNAPSHOT'
         }
 }
  ```
